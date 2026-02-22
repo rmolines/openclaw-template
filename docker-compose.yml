@@ -1,0 +1,45 @@
+services:
+  openclaw:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${CLIENT_ID:-meu-cliente}-openclaw
+    restart: unless-stopped
+
+    # Gateway só escuta loopback — nunca exposto diretamente na internet
+    # Acesso externo via Tailscale (ver README)
+    network_mode: host
+
+    # Segredos montados em runtime via .env — NUNCA entram na imagem
+    env_file:
+      - .env
+
+    volumes:
+      # Persiste sessões e memória do agente entre restarts
+      - openclaw-sessions:/home/openclaw/.openclaw
+      # Bind mount readonly do workspace — mudanças em AGENTS.md entram sem rebuild
+      - ./workspace:/app/workspace:ro
+
+    # Hardening do container
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+    # Health check — verifica se o gateway está respondendo
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:18789/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  openclaw-sessions:
+    driver: local

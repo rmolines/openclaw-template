@@ -1,0 +1,63 @@
+{
+  // ─── Gateway ─────────────────────────────────────────────────────────────────
+  "gateway": {
+    "bind": "loopback",
+    "mode": "local",
+    "auth": {
+      "token": "${OPENCLAW_GATEWAY_TOKEN}"
+    }
+  },
+
+  // ─── Agentes ─────────────────────────────────────────────────────────────────
+  // Substitua "cliente" pelo ID do cliente (ex: "vgri", "acme", "xpto")
+  "agents": {
+    "defaults": {
+      "workspace": "/app/workspace",
+      "model": {
+        "primary": "openrouter/google/gemini-2.0-flash-001"
+      }
+    },
+    "list": [
+      {
+        "id": "${CLIENT_ID}",
+        "tools": {
+          "allow": [
+            "dataroom_list",
+            "dataroom_read",
+            "dataroom_cache"
+          ]
+        }
+      }
+    ]
+  },
+
+  // ─── Plugins ─────────────────────────────────────────────────────────────────
+  "plugins": {
+    "load": {
+      "paths": ["/app/plugins/dropbox-dataroom"]
+    }
+  },
+
+  // ─── Bindings ────────────────────────────────────────────────────────────────
+  "bindings": [
+    { "agentId": "${CLIENT_ID}", "match": { "channel": "discord" } }
+  ],
+
+  // ─── Canais ──────────────────────────────────────────────────────────────────
+  "channels": {
+    "discord": {
+      "enabled": true,
+      "token": "${DISCORD_BOT_TOKEN}"
+    },
+    "msteams": {
+      "enabled": false,
+      "appId": "${MSTEAMS_APP_ID}",
+      "appPassword": "${MSTEAMS_APP_PASSWORD}",
+      "tenantId": "${MSTEAMS_TENANT_ID}",
+      "webhook": {
+        "port": 3978,
+        "path": "/api/messages"
+      }
+    }
+  }
+}

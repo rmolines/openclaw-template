@@ -1,0 +1,13 @@
+{
+  "name": "dropbox-dataroom",
+  "version": "1.0.0",
+  "description": "Plugin OpenClaw para acesso read-only a um dataroom via Dropbox API",
+  "type": "module",
+  "main": "index.js",
+  "dependencies": {
+    "dropbox": "^10.34.0",
+    "exceljs": "^4.4.0",
+    "pdf-parse": "^1.1.1",
+    "xlsx": "^0.18.5"
+  }
+}

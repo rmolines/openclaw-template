@@ -1,0 +1,28 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: deploy
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/agent
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose down --remove-orphans
+            docker compose build --no-cache
+            docker compose up -d
+            echo "Aguardando container iniciar..."
+            sleep 15
+            wget -qO- http://127.0.0.1:18789/health && echo "✅ Gateway ok" || (echo "❌ Gateway não respondeu" && exit 1)
+            echo "✅ Deploy concluído em $(date)"
